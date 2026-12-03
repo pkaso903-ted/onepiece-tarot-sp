@@ -81,7 +81,9 @@ try:
         # 1. 전체 카드 + 이미지 로드
         A = open_page()
         n = A.locator('.item').count()
-        loaded = A.evaluate("""Promise.all([...document.querySelectorAll('.top img')].map(i=>new Promise(r=>{const x=new Image();x.onload=()=>r(x.naturalWidth>0);x.onerror=()=>r(false);x.src=i.src})))""")
+        # 로컬 http.server가 165개 동시 요청 중 일부를 끊는 일이 있어 실패분만 한 번 더 시도 (진짜 깨진 이미지는 두 번 다 실패)
+        loaded = A.evaluate("""(()=>{const one=s=>new Promise(r=>{const x=new Image();x.onload=()=>r(x.naturalWidth>0);x.onerror=()=>r(false);x.src=s});
+          return Promise.all([...document.querySelectorAll('.top img')].map(async i=>await one(i.src)||await one(i.src+'?retry')))})()""")
         check(f'카드 {N}장 렌더', n == N, f'{n}장')
         check(f'이미지 {N}개 로드', len(loaded) == N and all(loaded), f'{sum(loaded)}/{len(loaded)}')
 
@@ -181,6 +183,12 @@ try:
         a3 = A.evaluate("[...document.querySelectorAll('#sec-ann3 .set-h')].map(e=>e.firstChild.textContent.trim()+'|'+e.nextElementSibling.children.length)")
         check('3주년 소제목 2개(10+8)', a3 == ['3rd ANNIVERSARY SET|10', '부스터 3주년 스페셜 (금·은 배경)|8'], str(a3))
         check('SP 카드에 디자인 배지', A.locator('#sec-sp .item .dz').count() == 93)
+        code = lambda k: A.locator(f'.item[data-key="{k}"] .code').text_content()
+        jp = lambda k: A.locator(f'.item[data-key="{k}"] .jp').text_content()
+        check('주년 세트 카드 번호에 SP 없음', code('OP01-030|ANN2') == 'OP01-030' and code('ST15-005|ANN3') == 'ST15-005', code('ST15-005|ANN3'))
+        check('금·은·일반 SP는 SP 유지', code('OP05-119|OP-11|gold') == 'OP05-119 SP' and code('ST18-005|OP-11') == 'ST18-005 SP')
+        check('주년 세트는 setKr만', jp('ST15-005|ANN3').endswith('· 3rd ANNIVERSARY SET') and '3rd ANNIV 3rd' not in jp('ST15-005|ANN3')
+              and jp('OP01-030|ANN2').endswith('· 2nd ANNIVERSARY SET') and jp('ST18-005|OP-11').endswith('· OP-11 신속의 권'), jp('ST15-005|ANN3'))
         gs = [c['key'] for c in CARDS['cards'] if c['key'].count('|') == 2]
         golds = [k for k in gs if k.endswith('|gold')]
         for k in golds:

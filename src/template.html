@@ -201,8 +201,8 @@ function tile(d){
       <div class="info">
         <span class="tag ${kindOf(d)}">${KLABEL[kindOf(d)]}</span>${d.design&&d.design!==KLABEL[kindOf(d)]?`<span class="dz">${esc(d.design)}</span>`:''}
         <div class="name">${esc(d.kr)}</div>
-        <div class="jp">${esc(d.jp)} · ${esc(d.set)} ${esc(d.setKr)}</div>
-        <span class="code">${esc(d.code)} SP</span>
+        <div class="jp">${esc(d.jp)} · ${/^(2nd|3rd) ANNIV$/.test(d.set)?esc(d.setKr):`${esc(d.set)} ${esc(d.setKr)}`}</div>
+        <span class="code">${esc(d.code)}${d.kind==='ann2'||d.set==='3rd ANNIV'?'':' SP'}</span>
         <label class="own"><input type="checkbox" ${o?'checked':''}> ${o?'보유 중':'보유 체크'}</label>
         <input class="memo" maxlength="${MEMO_MAX}" placeholder="메모 (상태·등급·구매가 등)" value="${esc(memo[d.key]||'')}">
       </div>
