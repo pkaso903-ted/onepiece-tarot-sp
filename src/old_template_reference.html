@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>원피스 카드 타로 SP 컬렉션 체크리스트</title>
+<style>
+  :root{--bg:#f6f7fb;--card:#fff;--ink:#1d2433;--sub:#6b7385;--line:#e5e8ef;--tarot:#7b3fe4;--wa:#d9480f;--own:#12b886;--snk:#111;--kr:#222;--dg:#ff6f0f;--cf:#03c75a}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR",sans-serif;background:var(--bg);color:var(--ink)}
+  header{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line);padding:14px 20px 10px}
+  h1{font-size:20px;margin:0 0 4px}
+  .meta{font-size:12px;color:var(--sub)}
+  .stats{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0 8px}
+  .stat{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:6px 12px;font-size:13px}
+  .stat b{font-size:16px}
+  .bar{height:6px;background:var(--line);border-radius:4px;overflow:hidden;width:220px;margin-top:4px}
+  .bar i{display:block;height:100%;background:var(--own)}
+  .ctrl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:13px}
+  .seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+  .seg button{border:0;background:#fff;padding:6px 10px;font-size:13px;cursor:pointer;color:var(--ink)}
+  .seg button.on{background:var(--ink);color:#fff}
+  select,input[type=search]{border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:13px;background:#fff}
+  .tool{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 10px;font-size:12px;cursor:pointer}
+  main{padding:16px 20px 60px}
+  .legend{font-size:12px;color:var(--sub);background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-bottom:14px;line-height:1.7}
+  .tag{display:inline-block;font-size:11px;font-weight:700;padding:2px 7px;border-radius:999px;color:#fff;vertical-align:middle}
+  .tag.tarot{background:var(--tarot)} .tag.wa{background:var(--wa)}
+  .set-h{font-size:15px;font-weight:800;margin:22px 0 10px;display:flex;align-items:center;gap:8px}
+  .set-h .cnt{font-size:12px;color:var(--sub);font-weight:500}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px}
+  .item{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;transition:.15s}
+  .item.owned{border-color:var(--own);box-shadow:0 0 0 2px rgba(18,184,134,.25)}
+  .top{display:flex;gap:12px;padding:12px}
+  .top img{width:120px;border-radius:8px;cursor:zoom-in;flex:none;align-self:flex-start}
+  .info{flex:1;min-width:0}
+  .name{font-size:16px;font-weight:800;margin:4px 0 2px}
+  .jp{font-size:12px;color:var(--sub)}
+  .code{font-family:ui-monospace,Menlo,monospace;font-size:12px;background:var(--bg);border-radius:6px;padding:1px 6px;display:inline-block;margin-top:4px}
+  .own{display:flex;align-items:center;gap:8px;margin-top:10px;padding:8px 10px;border:1px dashed var(--line);border-radius:10px;cursor:pointer;user-select:none;font-size:14px;font-weight:700}
+  .own input{width:20px;height:20px;accent-color:var(--own);cursor:pointer}
+  .item.owned .own{border-style:solid;border-color:var(--own);background:#e6fcf5;color:#087f5b}
+  .memo{width:100%;margin-top:6px;border:1px solid var(--line);border-radius:8px;padding:5px 8px;font-size:12px}
+  table{width:100%;border-collapse:collapse;font-size:12.5px}
+  td{border-top:1px solid var(--line);padding:7px 10px;vertical-align:top}
+  td.src{width:62px;font-weight:800;white-space:nowrap}
+  td.src a{color:inherit;text-decoration:none}
+  .s-snk{color:var(--snk)} .s-kr{color:#5c2ddb} .s-dg{color:var(--dg)} .s-cf{color:var(--cf)}
+  .pv{font-weight:800;font-size:13.5px}
+  .won{color:var(--sub);font-size:11.5px}
+  .muted{color:#a0a6b4}
+  .li{display:block;margin:2px 0;color:var(--ink);text-decoration:none;line-height:1.45}
+  .li:hover{text-decoration:underline}
+  .g{display:inline-block;font-size:10.5px;border:1px solid var(--line);border-radius:5px;padding:0 4px;margin-right:4px;color:var(--sub)}
+  .g.psa{border-color:#e03131;color:#e03131}
+  .note{color:#c2255c;font-size:11px}
+  .more{font-size:11.5px;color:#4263eb;text-decoration:none}
+  #zoom{position:fixed;inset:0;background:rgba(0,0,0,.75);display:none;align-items:center;justify-content:center;z-index:20;cursor:zoom-out}
+  #zoom img{max-height:92vh;max-width:92vw;border-radius:12px}
+  footer{font-size:12px;color:var(--sub);padding:0 20px 40px;line-height:1.7}
+  @media print{header{position:static}.ctrl,.tool{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1>원피스 카드 「타로 시리즈」 SP 컬렉션 체크리스트</h1>
+  <div class="meta">시세 기준일 __DATE__ · 일본판(일판) 기준 · 환율 ¥1 = __RATE__원 · 보유 체크는 이 브라우저에 자동 저장</div>
+  <div class="stats">
+    <div class="stat">보유 <b id="ownCnt">0</b> / <span id="totCnt">0</span>장<div class="bar"><i id="ownBar" style="width:0"></i></div></div>
+    <div class="stat">보유분 가치(스니덩 A급 최저가) <b id="ownVal">0</b>원</div>
+    <div class="stat">미보유분 구매 예상(스니덩 A급 최저가) <b id="needVal">0</b>원</div>
+  </div>
+  <div class="ctrl">
+    <span class="seg" id="fKind"><button data-v="all" class="on">전체</button><button data-v="tarot">타로 무늬(공식)</button><button data-v="wa">화(和) 무늬</button></span>
+    <span class="seg" id="fOwn"><button data-v="all" class="on">전체</button><button data-v="own">보유</button><button data-v="need">미보유</button></span>
+    <select id="sort"><option value="set">수록팩순</option><option value="hi">스니덩 가격 높은순</option><option value="lo">스니덩 가격 낮은순</option></select>
+    <input type="search" id="q" placeholder="캐릭터·카드번호 검색">
+    <button class="tool" id="exp">보유목록 복사(백업)</button>
+    <button class="tool" id="imp">보유목록 붙여넣기(복원)</button>
+  </div>
+</header>
+<main>
+  <div class="legend">
+    <span class="tag tarot">타로 무늬</span> 일본 공식 분류 「タロット柄」 SP · 신속의 권(OP-11) 6종 + 히로인즈 에디션(EB-03) 9종 = 15종<br>
+    <span class="tag wa">화(和) 무늬</span> 일본 분류 「和柄」 SP · 국내 카페·당근에서 「타로 SP」로 함께 부르는 경우가 많아 포함 · OP-05/08/09/14/18 각 6종 = 30종<br>
+    <b>스니덩</b> A급(미등급) 최저 판매가 · PSA10 최저 판매가 · 최근 체결 / <b>크림</b> 최저 판매입찰(등급 무관 최저가) · 최근 체결 / <b>당근·네이버카페</b> 최근 매물·거래글 가격(제목·본문에 적힌 값, 판매완료 여부 미확인 포함)
+  </div>
+  <div id="list"></div>
+</main>
+<footer>
+  · 스니덩 가격은 엔화 표시가 원본, 원화는 단순 환산(수수료·배송·관부가세 미포함).<br>
+  · 크림 「최저 판매입찰」은 등급을 가리지 않은 최저가라 PSA9·미등급 매물이 섞여 있음. 체결 내역은 상세 페이지에서 확인된 카드만 표시.<br>
+  · 당근·카페는 판매 희망가(호가)이며 실제 거래가가 아님. [추정] 표시는 제목에 카드번호가 없거나 판본이 불확실한 매물.<br>
+  · 한글판·영문판 매물은 제외(크림에는 같은 카드의 한글판 상품이 따로 있음).
+</footer>
+<div id="zoom"><img alt=""></div>
+<script>
+const DATA = __DATA__;
+const KEY='op-tarot-sp-owned-v1', MKEY='op-tarot-sp-memo-v1';
+let owned = JSON.parse(localStorage.getItem(KEY)||'{}');
+let memo = JSON.parse(localStorage.getItem(MKEY)||'{}');
+const st={kind:'all',own:'all',sort:'set',q:''};
+const fmt=n=>n==null?'':n.toLocaleString('ko-KR');
+const won=y=>Math.round(y*DATA[0].rate/100)*100;
+const setOrder=['OP-11','EB-03','OP-05','OP-08','OP-09','OP-14','OP-18'];
+function rawPrice(d){ if(!d.snk) return null; const a=[d.snk.A,d.snk.B].filter(x=>x); return a.length?Math.min(...a):null; }
+function esc(s){return String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function gTag(g){return `<span class="g ${/PSA10|BRG10|CGC10/.test(g)?'psa':''}">${esc(g)}</span>`}
+function snkCell(d){
+  const s=d.snk; if(!s) return '<span class="muted">상품 없음</span>';
+  const raw=rawPrice(d);
+  let h=`<div><span class="pv">${raw?'¥'+fmt(raw):'매물 없음'}</span> ${raw?`<span class="won">≈${fmt(won(raw))}원</span>`:''} <span class="won">미등급(A·B급) 최저</span></div>`;
+  h+=`<div>PSA10 <b>${s.psa10?'¥'+fmt(s.psa10):'매물 없음'}</b> ${s.psa10?`<span class="won">≈${fmt(won(s.psa10))}원</span>`:''}</div>`;
+  const t=[]; if(s.lastRaw) t.push(`미등급 ¥${fmt(s.lastRaw.p)}(${esc(s.lastRaw.d)})`); if(s.psa10Last) t.push(`PSA10 ¥${fmt(s.psa10Last.p)}(${esc(s.psa10Last.d)})`);
+  if(t.length) h+=`<div class="won">최근 체결: ${t.join(' · ')}</div>`;
+  return h;
+}
+function krCell(d){
+  const k=d.kream; if(!k) return `<span class="muted">조회 실패(접속 제한)</span> <a class="more" href="${d.links.kream}" target="_blank">검색 열기</a>`;
+  let h=`<div><span class="pv">${k.ask?fmt(k.ask)+'원':'-'}</span> <span class="won">최저 판매입찰(등급 무관)</span></div>`;
+  if(k.asks) h+=`<div class="won">입찰: ${k.asks.map(a=>`${esc(a[0])} ${fmt(a[1])}`).join(' · ')}</div>`;
+  if(k.trades) h+=`<div class="won">최근 체결: ${k.trades.map(a=>`${esc(a[0])} ${fmt(a[1])}(${esc(a[2])})`).join(' · ')}</div>`;
+  return h;
+}
+function listCell(arr, link, kind){
+  if(!arr.length) return `<span class="muted">최근 매물 없음</span> <a class="more" href="${link}" target="_blank">검색 열기</a>`;
+  const rows=arr.slice(0,4).map(x=>{
+    const p=x.price?fmt(x.price)+'원':'가격 미기재';
+    const when=kind==='dg'?x.age:x.date;
+    const label=kind==='dg'?x.title:x.desc;
+    return `<a class="li" href="${x.url}" target="_blank" title="${esc(label)}">${gTag(x.grade)}<b>${p}</b> <span class="won">${esc(when)}</span>${x.note?` <span class="note">${esc(x.note)}</span>`:''}</a>`;
+  }).join('');
+  return rows+`<a class="more" href="${link}" target="_blank">검색 더보기</a>`;
+}
+function tile(d){
+  const o=!!owned[d.key];
+  return `<div class="item ${o?'owned':''}" data-key="${d.key}">
+    <div class="top">
+      <img src="${d.img}" alt="${esc(d.kr)}" loading="lazy">
+      <div class="info">
+        <span class="tag ${d.kind}">${d.kind==='tarot'?'타로 무늬':'화(和) 무늬'}</span>
+        <div class="name">${esc(d.kr)}</div>
+        <div class="jp">${esc(d.jp)} · ${esc(d.set)} ${esc(d.setKr)}</div>
+        <span class="code">${esc(d.code)} SP</span>
+        <label class="own"><input type="checkbox" ${o?'checked':''}> ${o?'보유 중':'보유 체크'}</label>
+        <input class="memo" placeholder="메모 (상태·등급·구매가 등)" value="${esc(memo[d.key]||'')}">
+      </div>
+    </div>
+    <table>
+      <tr><td class="src s-snk"><a href="${d.snk?d.snk.url:'#'}" target="_blank">스니덩 ↗</a></td><td>${snkCell(d)}</td></tr>
+      <tr><td class="src s-kr"><a href="${d.kream?d.kream.url:d.links.kream}" target="_blank">크림 ↗</a></td><td>${krCell(d)}</td></tr>
+      <tr><td class="src s-dg"><a href="${d.links.daangn}" target="_blank">당근 ↗</a></td><td>${listCell(d.daangn,d.links.daangn,'dg')}</td></tr>
+      <tr><td class="src s-cf"><a href="${d.links.cafe}" target="_blank">카페 ↗</a></td><td>${listCell(d.cafe,d.links.cafe,'cf')}</td></tr>
+    </table>
+  </div>`;
+}
+function render(){
+  let arr=DATA.filter(d=>(st.kind==='all'||d.kind===st.kind)&&(st.own==='all'||(st.own==='own')===!!owned[d.key]));
+  if(st.q){const q=st.q.toLowerCase(); arr=arr.filter(d=>(d.kr+d.jp+d.code+d.setKr).toLowerCase().includes(q));}
+  let html='';
+  if(st.sort==='set'){
+    for(const s of setOrder){const g=arr.filter(d=>d.set===s); if(!g.length) continue;
+      const own=g.filter(d=>owned[d.key]).length;
+      html+=`<div class="set-h"><span class="tag ${g[0].kind}">${g[0].kind==='tarot'?'타로 무늬':'화(和) 무늬'}</span>${s} ${g[0].setKr}<span class="cnt">${own}/${g.length} 보유</span></div><div class="grid">${g.map(tile).join('')}</div>`;}
+  } else {
+    arr=[...arr].sort((a,b)=>((rawPrice(b)||0)-(rawPrice(a)||0))*(st.sort==='hi'?1:-1));
+    html=`<div class="grid" style="margin-top:14px">${arr.map(tile).join('')}</div>`;
+  }
+  document.getElementById('list').innerHTML=html||'<p class="muted">조건에 맞는 카드가 없습니다.</p>';
+  stats();
+}
+function stats(){
+  const tot=DATA.length, oc=DATA.filter(d=>owned[d.key]);
+  document.getElementById('totCnt').textContent=tot;
+  document.getElementById('ownCnt').textContent=oc.length;
+  document.getElementById('ownBar').style.width=(oc.length/tot*100)+'%';
+  const sum=a=>a.reduce((s,d)=>s+(rawPrice(d)?won(rawPrice(d)):0),0);
+  document.getElementById('ownVal').textContent=fmt(sum(oc));
+  document.getElementById('needVal').textContent=fmt(sum(DATA.filter(d=>!owned[d.key])));
+}
+document.addEventListener('change',e=>{
+  if(e.target.matches('.own input')){const key=e.target.closest('.item').dataset.key;
+    if(e.target.checked) owned[key]=Date.now(); else delete owned[key];
+    localStorage.setItem(KEY,JSON.stringify(owned)); render();}
+});
+document.addEventListener('input',e=>{
+  if(e.target.matches('.memo')){const key=e.target.closest('.item').dataset.key; memo[key]=e.target.value; localStorage.setItem(MKEY,JSON.stringify(memo));}
+  if(e.target.id==='q'){st.q=e.target.value.trim(); render();}
+});
+document.addEventListener('click',e=>{
+  const b=e.target.closest('.seg button');
+  if(b){const seg=b.parentElement; seg.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); st[seg.id==='fKind'?'kind':'own']=b.dataset.v; render();}
+  if(e.target.matches('.top img')){const z=document.getElementById('zoom'); z.querySelector('img').src=e.target.src; z.style.display='flex';}
+  if(e.target.closest('#zoom')) document.getElementById('zoom').style.display='none';
+});
+document.getElementById('sort').onchange=e=>{st.sort=e.target.value;render();};
+document.getElementById('exp').onclick=async()=>{const t=JSON.stringify({owned,memo}); try{await navigator.clipboard.writeText(t); alert('보유목록을 복사했습니다. 메모장 등에 붙여넣어 보관하세요.');}catch(_){prompt('아래 내용을 복사해 보관하세요',t);}};
+document.getElementById('imp').onclick=()=>{const t=prompt('백업해 둔 보유목록을 붙여넣으세요'); if(!t) return; try{const j=JSON.parse(t); owned=j.owned||{}; memo=j.memo||{}; localStorage.setItem(KEY,JSON.stringify(owned)); localStorage.setItem(MKEY,JSON.stringify(memo)); render(); alert('복원했습니다.');}catch(_){alert('형식이 올바르지 않습니다.');}};
+render();
+</script>
+</body>
+</html>

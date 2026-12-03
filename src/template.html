@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>원피스 카드 타로 SP 컬렉션 체크리스트</title>
+<style>
+  :root{--bg:#f6f7fb;--card:#fff;--ink:#1d2433;--sub:#6b7385;--line:#e5e8ef;--tarot:#7b3fe4;--wa:#d9480f;--own:#12b886;--snk:#111;--kr:#222;--dg:#ff6f0f;--cf:#03c75a}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR",sans-serif;background:var(--bg);color:var(--ink)}
+  header{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line);padding:14px 20px 10px}
+  h1{font-size:20px;margin:0 0 4px}
+  .meta{font-size:12px;color:var(--sub)}
+  .stats{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0 8px}
+  .stat{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:6px 12px;font-size:13px}
+  .stat b{font-size:16px}
+  .bar{height:6px;background:var(--line);border-radius:4px;overflow:hidden;width:220px;margin-top:4px}
+  .bar i{display:block;height:100%;background:var(--own)}
+  .ctrl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:13px}
+  .seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+  .seg button{border:0;background:#fff;padding:6px 10px;font-size:13px;cursor:pointer;color:var(--ink)}
+  .seg button.on{background:var(--ink);color:#fff}
+  select,input[type=search]{border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:13px;background:#fff}
+  .tool{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 10px;font-size:12px;cursor:pointer}
+  main{padding:16px 20px 60px}
+  .legend{font-size:12px;color:var(--sub);background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-bottom:14px;line-height:1.7}
+  .tag{display:inline-block;font-size:11px;font-weight:700;padding:2px 7px;border-radius:999px;color:#fff;vertical-align:middle}
+  .tag.tarot{background:var(--tarot)} .tag.wa{background:var(--wa)}
+  .set-h{font-size:15px;font-weight:800;margin:22px 0 10px;display:flex;align-items:center;gap:8px}
+  .set-h .cnt{font-size:12px;color:var(--sub);font-weight:500}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(330px,100%),1fr));gap:14px}
+  .item{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;transition:.15s}
+  .item.owned{border-color:var(--own);box-shadow:0 0 0 2px rgba(18,184,134,.25)}
+  .top{display:flex;gap:12px;padding:12px}
+  .top img{width:120px;border-radius:8px;cursor:zoom-in;flex:none;align-self:flex-start}
+  .info{flex:1;min-width:0}
+  .name{font-size:16px;font-weight:800;margin:4px 0 2px}
+  .jp{font-size:12px;color:var(--sub)}
+  .code{font-family:ui-monospace,Menlo,monospace;font-size:12px;background:var(--bg);border-radius:6px;padding:1px 6px;display:inline-block;margin-top:4px}
+  .own{display:flex;align-items:center;gap:8px;margin-top:10px;padding:8px 10px;border:1px dashed var(--line);border-radius:10px;cursor:pointer;user-select:none;font-size:14px;font-weight:700}
+  .own input{width:20px;height:20px;accent-color:var(--own);cursor:pointer}
+  .item.owned .own{border-style:solid;border-color:var(--own);background:#e6fcf5;color:#087f5b}
+  .memo{width:100%;margin-top:6px;border:1px solid var(--line);border-radius:8px;padding:5px 8px;font-size:12px}
+  table{width:100%;border-collapse:collapse;font-size:12.5px}
+  td{border-top:1px solid var(--line);padding:7px 10px;vertical-align:top}
+  td.src{width:62px;font-weight:800;white-space:nowrap}
+  td.src a{color:inherit;text-decoration:none}
+  .s-snk{color:var(--snk)} .s-kr{color:#5c2ddb} .s-dg{color:var(--dg)} .s-cf{color:var(--cf)}
+  .pv{font-weight:800;font-size:13.5px}
+  .won{color:var(--sub);font-size:11.5px}
+  .muted{color:#a0a6b4}
+  .li{display:block;margin:2px 0;color:var(--ink);text-decoration:none;line-height:1.45}
+  .li:hover{text-decoration:underline}
+  .g{display:inline-block;font-size:10.5px;border:1px solid var(--line);border-radius:5px;padding:0 4px;margin-right:4px;color:var(--sub)}
+  .g.psa{border-color:#e03131;color:#e03131}
+  .note{color:#c2255c;font-size:11px}
+  .more{font-size:11.5px;color:#4263eb;text-decoration:none}
+  #zoom{position:fixed;inset:0;background:rgba(0,0,0,.75);display:none;align-items:center;justify-content:center;z-index:20;cursor:zoom-out}
+  #zoom img{max-height:92vh;max-width:92vw;border-radius:12px}
+  footer{font-size:12px;color:var(--sub);padding:0 20px 40px;line-height:1.7}
+  .sync{display:inline-block;font-size:11.5px;font-weight:700;border-radius:999px;padding:2px 9px;margin-left:6px;vertical-align:middle;background:#fff4e6;color:#d9480f;border:1px solid #ffd8a8}
+  .sync.ok{background:#e6fcf5;color:#087f5b;border-color:#96f2d7}
+  .sync.off{background:#f1f3f5;color:#495057;border-color:#dee2e6}
+  td{overflow-wrap:anywhere}
+  @media (max-width:600px){header{position:static;padding:12px 12px 10px}main{padding:12px 12px 60px}footer{padding:0 12px 40px}h1{font-size:17px}.top img{width:96px}.bar{width:100%}.stat{flex:1 1 100%}input[type=search]{flex:1 1 100%}}
+  @media print{header{position:static}.ctrl,.tool{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1>원피스 카드 「타로 시리즈」 SP 컬렉션 체크리스트</h1>
+  <div class="meta">시세 기준일 __DATE__ · 일본판(일판) 기준 · 환율 ¥1 = __RATE__원 · 보유 체크·메모는 모든 기기에 자동 동기화 <span class="sync" id="sync">연결 중…</span></div>
+  <div class="stats">
+    <div class="stat">보유 <b id="ownCnt">0</b> / <span id="totCnt">0</span>장<div class="bar"><i id="ownBar" style="width:0"></i></div></div>
+    <div class="stat">보유분 가치(스니덩 A급 최저가) <b id="ownVal">0</b>원</div>
+    <div class="stat">미보유분 구매 예상(스니덩 A급 최저가) <b id="needVal">0</b>원</div>
+  </div>
+  <div class="ctrl">
+    <span class="seg" id="fKind"><button data-v="all" class="on">전체</button><button data-v="tarot">타로 무늬(공식)</button><button data-v="wa">화(和) 무늬</button></span>
+    <span class="seg" id="fOwn"><button data-v="all" class="on">전체</button><button data-v="own">보유</button><button data-v="need">미보유</button></span>
+    <select id="sort"><option value="set">수록팩순</option><option value="hi">스니덩 가격 높은순</option><option value="lo">스니덩 가격 낮은순</option></select>
+    <input type="search" id="q" placeholder="캐릭터·카드번호 검색">
+    <button class="tool" id="exp">보유목록 복사(백업)</button>
+    <button class="tool" id="imp">보유목록 붙여넣기(복원)</button>
+  </div>
+</header>
+<main>
+  <div class="legend">
+    <span class="tag tarot">타로 무늬</span> 일본 공식 분류 「タロット柄」 SP · 신속의 권(OP-11) 6종 + 히로인즈 에디션(EB-03) 9종 = 15종<br>
+    <span class="tag wa">화(和) 무늬</span> 일본 분류 「和柄」 SP · 국내 카페·당근에서 「타로 SP」로 함께 부르는 경우가 많아 포함 · OP-05/08/09/14/18 각 6종 = 30종<br>
+    <b>스니덩</b> A급(미등급) 최저 판매가 · PSA10 최저 판매가 · 최근 체결 / <b>크림</b> 최저 판매입찰(등급 무관 최저가) · 최근 체결 / <b>당근·네이버카페</b> 최근 매물·거래글 가격(제목·본문에 적힌 값, 판매완료 여부 미확인 포함)
+  </div>
+  <div id="list"></div>
+</main>
+<footer>
+  · 스니덩 가격은 엔화 표시가 원본, 원화는 단순 환산(수수료·배송·관부가세 미포함).<br>
+  · 크림 「최저 판매입찰」은 등급을 가리지 않은 최저가라 PSA9·미등급 매물이 섞여 있음. 체결 내역은 상세 페이지에서 확인된 카드만 표시.<br>
+  · 당근·카페는 판매 희망가(호가)이며 실제 거래가가 아님. [추정] 표시는 제목에 카드번호가 없거나 판본이 불확실한 매물.<br>
+  · 한글판·영문판 매물은 제외(크림에는 같은 카드의 한글판 상품이 따로 있음).
+</footer>
+<div id="zoom"><img alt=""></div>
+<script>
+const J = __DATA__;
+const DATA = J.cards||[], RATE = J.rate;
+const KEY='op-tarot-sp-owned-v1', MKEY='op-tarot-sp-memo-v1';
+// 클라우드 문서 하나에 모든 기기가 모인다. 이 id를 바꾸면 기존 동기화 데이터와 끊긴다.
+const DOC=['opTarot','oahVd4WL30TEisrOmXh5BzGJ'];
+const FB_V='10.12.5';
+const FB_CFG={"apiKey": "AIzaSyCgjqWCQpAaqgcwge11Hl3hx91fsaltgd0", "authDomain": "daily-english-jmh.firebaseapp.com", "projectId": "daily-english-jmh", "storageBucket": "daily-english-jmh.firebasestorage.app", "messagingSenderId": "1058181338255", "appId": "1:1058181338255:web:adf9447e21fd9f6c4e0cfa"};
+const MEMO_MAX=500;
+// Firestore 필드 이름에 쓸 수 있는 키 (영숫자·_·-만)
+const safe=k=>String(k).replace(/\|/g,'__').replace(/[^A-Za-z0-9_-]/g,'_');
+const BY_KEY=new Map(DATA.map(d=>[d.key,d.key])), BY_SAFE=new Map(DATA.map(d=>[safe(d.key),d.key]));
+// 알 수 없는 키(constructor·__proto__ 등)와 이상한 값은 버린다
+function clean(src,isMemo,keyOf){const out=Object.create(null);
+  if(src&&typeof src==='object') for(const [k,v] of Object.entries(src)){const key=keyOf.get(k); if(key===undefined) continue;
+    if(isMemo){if(typeof v==='string'&&v) out[key]=v.slice(0,MEMO_MAX);}
+    else{const t=v===true?Date.now():v&&typeof v.toMillis==='function'?v.toMillis():typeof v==='number'?v:NaN; if(isFinite(t)&&t>0) out[key]=t;}}
+  return out;}
+function loadLocal(k){try{return JSON.parse(localStorage.getItem(k)||'{}')}catch(_){return {}}}
+function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(owned));localStorage.setItem(MKEY,JSON.stringify(memo));}catch(_){}}
+let owned = clean(loadLocal(KEY),false,BY_KEY);
+let memo = clean(loadLocal(MKEY),true,BY_KEY);
+const st={kind:'all',own:'all',sort:'set',q:''};
+const fmt=n=>typeof n==='number'?n.toLocaleString('ko-KR'):esc(n);
+const won=y=>Math.round(y*RATE/100)*100;
+const setOrder=[...new Set(['OP-11','EB-03','OP-05','OP-08','OP-09','OP-14','OP-18',...DATA.map(d=>d.set)])];
+function rawPrice(d){ if(!d.snk) return null; const a=[d.snk.A,d.snk.B].filter(x=>x); return a.length?Math.min(...a):null; }
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function gTag(g){return `<span class="g ${/PSA10|BRG10|CGC10/.test(g)?'psa':''}">${esc(g)}</span>`}
+function snkCell(d){
+  const s=d.snk; if(!s) return '<span class="muted">상품 없음</span>';
+  const raw=rawPrice(d);
+  let h=`<div><span class="pv">${raw?'¥'+fmt(raw):'매물 없음'}</span> ${raw?`<span class="won">≈${fmt(won(raw))}원</span>`:''} <span class="won">미등급(A·B급) 최저</span></div>`;
+  h+=`<div>PSA10 <b>${s.psa10?'¥'+fmt(s.psa10):'매물 없음'}</b> ${s.psa10?`<span class="won">≈${fmt(won(s.psa10))}원</span>`:''}</div>`;
+  const t=[]; if(s.lastRaw) t.push(`미등급 ¥${fmt(s.lastRaw.p)}(${esc(s.lastRaw.d)})`); if(s.psa10Last) t.push(`PSA10 ¥${fmt(s.psa10Last.p)}(${esc(s.psa10Last.d)})`);
+  if(t.length) h+=`<div class="won">최근 체결: ${t.join(' · ')}</div>`;
+  return h;
+}
+function krCell(d){
+  const k=d.kream, L=d.links||{};
+  if(!k) return `<span class="muted">조회 실패(접속 제한)</span> <a class="more" href="${esc(L.kream)}" target="_blank">검색 열기</a>`;
+  if(k.none) return `<span class="muted">크림 상품 없음</span> <a class="more" href="${esc(L.kream)}" target="_blank">검색 열기</a>`;
+  let h=`<div><span class="pv">${k.ask?fmt(k.ask)+'원':'-'}</span> <span class="won">최저 판매입찰(등급 무관)</span></div>`;
+  if(k.asks&&k.asks.length) h+=`<div class="won">입찰: ${k.asks.map(a=>`${esc(a[0])} ${fmt(a[1])}`).join(' · ')}</div>`;
+  if(k.trades&&k.trades.length) h+=`<div class="won">최근 체결: ${k.trades.map(a=>`${esc(a[0])} ${fmt(a[1])}(${esc(a[2])})`).join(' · ')}</div>`;
+  return h;
+}
+function listCell(arr, link, kind){
+  arr=arr||[];
+  if(!arr.length) return `<span class="muted">최근 매물 없음</span> <a class="more" href="${esc(link)}" target="_blank">검색 열기</a>`;
+  const rows=arr.slice(0,4).map(x=>{
+    const p=x.price?fmt(x.price)+'원':'가격 미기재';
+    const when=kind==='dg'?x.age:x.date;
+    const label=kind==='dg'?x.title:x.desc;
+    return `<a class="li" href="${esc(x.url)}" target="_blank" title="${esc(label)}">${gTag(x.grade)}<b>${p}</b> <span class="won">${esc(when)}</span>${x.note?` <span class="note">${esc(x.note)}</span>`:''}</a>`;
+  }).join('');
+  return rows+`<a class="more" href="${esc(link)}" target="_blank">검색 더보기</a>`;
+}
+function tile(d){
+  const o=!!owned[d.key], L=d.links||{};
+  return `<div class="item ${o?'owned':''}" data-key="${esc(d.key)}">
+    <div class="top">
+      <img src="${esc(d.img)}" alt="${esc(d.kr)}" loading="lazy">
+      <div class="info">
+        <span class="tag ${d.kind==='tarot'?'tarot':'wa'}">${d.kind==='tarot'?'타로 무늬':'화(和) 무늬'}</span>
+        <div class="name">${esc(d.kr)}</div>
+        <div class="jp">${esc(d.jp)} · ${esc(d.set)} ${esc(d.setKr)}</div>
+        <span class="code">${esc(d.code)} SP</span>
+        <label class="own"><input type="checkbox" ${o?'checked':''}> ${o?'보유 중':'보유 체크'}</label>
+        <input class="memo" maxlength="${MEMO_MAX}" placeholder="메모 (상태·등급·구매가 등)" value="${esc(memo[d.key]||'')}">
+      </div>
+    </div>
+    <table>
+      <tr><td class="src s-snk"><a href="${esc(d.snk?d.snk.url:'#')}" target="_blank">스니덩 ↗</a></td><td>${snkCell(d)}</td></tr>
+      <tr><td class="src s-kr"><a href="${esc(d.kream&&d.kream.url||L.kream)}" target="_blank">크림 ↗</a></td><td>${krCell(d)}</td></tr>
+      <tr><td class="src s-dg"><a href="${esc(L.daangn)}" target="_blank">당근 ↗</a></td><td>${listCell(d.daangn,L.daangn,'dg')}</td></tr>
+      <tr><td class="src s-cf"><a href="${esc(L.cafe)}" target="_blank">카페 ↗</a></td><td>${listCell(d.cafe,L.cafe,'cf')}</td></tr>
+    </table>
+  </div>`;
+}
+const isMemo=el=>el&&el.matches&&el.matches('.memo');
+let renderLater=false;
+function render(){
+  // 메모 입력 중(한글 조합 포함)에 다시 그리면 글자가 날아가므로 포커스가 빠진 뒤 그린다
+  if(isMemo(document.activeElement)){renderLater=true; stats(); return;}
+  renderLater=false;
+  let arr=DATA.filter(d=>(st.kind==='all'||d.kind===st.kind)&&(st.own==='all'||(st.own==='own')===!!owned[d.key]));
+  if(st.q){const q=st.q.toLowerCase(); arr=arr.filter(d=>[d.kr,d.jp,d.code,d.setKr].join(' ').toLowerCase().includes(q));}
+  let html='';
+  if(st.sort==='set'){
+    for(const s of setOrder){const g=arr.filter(d=>d.set===s); if(!g.length) continue;
+      const own=g.filter(d=>owned[d.key]).length, kind=g[0].kind==='tarot'?'tarot':'wa';
+      html+=`<div class="set-h"><span class="tag ${kind}">${kind==='tarot'?'타로 무늬':'화(和) 무늬'}</span>${esc(s)} ${esc(g[0].setKr)}<span class="cnt">${own}/${g.length} 보유</span></div><div class="grid">${g.map(tile).join('')}</div>`;}
+  } else {
+    arr=[...arr].sort((a,b)=>((rawPrice(b)||0)-(rawPrice(a)||0))*(st.sort==='hi'?1:-1));
+    html=arr.length?`<div class="grid" style="margin-top:14px">${arr.map(tile).join('')}</div>`:'';
+  }
+  document.getElementById('list').innerHTML=html||'<p class="muted">조건에 맞는 카드가 없습니다.</p>';
+  stats();
+}
+function stats(){
+  const tot=DATA.length, oc=DATA.filter(d=>owned[d.key]);
+  document.getElementById('totCnt').textContent=tot;
+  document.getElementById('ownCnt').textContent=oc.length;
+  document.getElementById('ownBar').style.width=(tot?oc.length/tot*100:0)+'%';
+  const sum=a=>a.reduce((s,d)=>s+(rawPrice(d)?won(rawPrice(d)):0),0);
+  document.getElementById('ownVal').textContent=fmt(sum(oc));
+  document.getElementById('needVal').textContent=fmt(sum(DATA.filter(d=>!owned[d.key])));
+}
+
+/* ---------- 클라우드 동기화 ---------- */
+const FB={f:null,ref:null,live:false,pend:[],replace:false};
+// 서버 확인 전 변경 목록을 localStorage에 남겨, 오프라인에서 고치고 창을 닫아도 다음 접속 때 올린다
+const UKEY='op-tarot-sp-unsynced-v1', gen=new Map();
+const unsynced=new Set((x=>Array.isArray(x)?x:[])(loadLocal(UKEY)).filter(id=>id==='*'||(typeof id==='string'&&/^(owned|memo)\n/.test(id)&&BY_KEY.has(id.slice(id.indexOf('\n')+1)))));
+function mark(id,on){on?unsynced.add(id):unsynced.delete(id); try{localStorage.setItem(UKEY,JSON.stringify([...unsynced]));}catch(_){}}
+function track(id,p){const g=(gen.get(id)||0)+1; gen.set(id,g); mark(id,true);
+  p.then(()=>{if(gen.get(id)===g) mark(id,false);},e=>{console.warn('클라우드 저장 실패',e);badge('off');});}
+for(const id of unsynced){if(id==='*') FB.replace=true; else FB.pend.push(id.split('\n'));}
+const memoTimers=new Map();
+function badge(s){const e=document.getElementById('sync');
+  const M={ok:['☁ 동기화됨','sync ok'],wait:['연결 중…','sync'],off:['오프라인(이 기기에만 저장)','sync off']};
+  e.textContent=M[s][0]; e.className=M[s][1];}
+// 필드 하나를 지금 로컬 값으로 갱신(값 없으면 삭제). 서버와 처음 맞추기 전에는 모아 뒀다가 연결되면 올린다
+function push(field,key){
+  const f=FB.f, id=field+'\n'+key; if(!f){mark(id,true); FB.pend.push([field,key]); return;}
+  const val=(field==='owned'?owned:memo)[key];
+  track(id,f.setDoc(FB.ref,{[field]:{[safe(key)]:val==null?f.deleteField():val},updatedAt:f.serverTimestamp()},{merge:true}));
+}
+const toCloud=o=>Object.fromEntries(Object.entries(o).map(([k,v])=>[safe(k),v]));
+// 전체 교체(백업 복원·첫 업로드). 병합이 아니어야 백업에 없는 항목이 클라우드에서도 지워진다
+function pushAll(){
+  const f=FB.f; if(!f){FB.replace=true; FB.pend=[]; mark('*',true); return;}
+  track('*',f.setDoc(FB.ref,{owned:toCloud(owned),memo:toCloud(memo),updatedAt:f.serverTimestamp()}));
+}
+function setOwned(key,on){
+  if(on) owned[key]=Date.now(); else delete owned[key];
+  saveLocal(); render();
+  push('owned',key);
+}
+function flushMemo(key){
+  clearTimeout(memoTimers.get(key)); memoTimers.delete(key);
+  push('memo',key);
+}
+function setMemo(key,val){
+  val=String(val).slice(0,MEMO_MAX);
+  if(val) memo[key]=val; else delete memo[key];
+  saveLocal();
+  clearTimeout(memoTimers.get(key)); memoTimers.set(key,setTimeout(()=>flushMemo(key),800));
+}
+function onSnap(snap,f){
+  badge(!navigator.onLine?'off':snap.metadata.fromCache?'wait':'ok');
+  if(!FB.f&&!snap.metadata.fromCache){ // 서버와 처음 맞춘 순간
+    FB.f=f;
+    // 클라우드가 비어 있으면 이 기기 값을 올리고, 아니면 연결 전에 바꾼 것만 올린다
+    if(FB.replace||(!snap.exists()&&(Object.keys(owned).length||Object.keys(memo).length))) pushAll();
+    else FB.pend.forEach(a=>push(...a));
+    FB.pend=[]; FB.replace=false;
+  }
+  // 문서가 없을 때는 로컬을 지우지 않는다
+  if(!snap.exists()) return;
+  const d=snap.data()||{};
+  const o=clean(d.owned,false,BY_SAFE), m=clean(d.memo,true,BY_SAFE);
+  // 아직 올리지 않은(디바운스 중) 메모는 이 기기 값이 최신
+  for(const k of memoTimers.keys()){ if(memo[k]) m[k]=memo[k]; else delete m[k]; }
+  if(JSON.stringify(o)===JSON.stringify(owned)&&JSON.stringify(m)===JSON.stringify(memo)) return;
+  owned=o; memo=m; saveLocal(); render();
+}
+async function startSync(){
+  const timer=setTimeout(()=>{if(!FB.live) badge('off');},10000);
+  try{
+    const base='https://www.gstatic.com/firebasejs/'+FB_V+'/';
+    const [appM,authM,f]=await Promise.all([import(base+'firebase-app.js'),import(base+'firebase-auth.js'),import(base+'firebase-firestore.js')]);
+    const app=appM.initializeApp(FB_CFG), db=f.getFirestore(app), auth=authM.getAuth(app);
+    // 로컬 테스트 전용: localhost에서 ?emu=1 이면 Firebase 에뮬레이터에 붙는다
+    const q=new URLSearchParams(location.search);
+    if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&q.get('emu')){
+      f.connectFirestoreEmulator(db,'127.0.0.1',+(q.get('fsport')||8080));
+      authM.connectAuthEmulator(auth,'http://127.0.0.1:'+(q.get('authport')||9099),{disableWarnings:true});}
+    await authM.signInAnonymously(auth);
+    FB.ref=f.doc(db,DOC[0],(q.get('emu')&&q.get('doc'))||DOC[1]);
+    f.onSnapshot(FB.ref,{includeMetadataChanges:true},snap=>{
+      if(!snap.metadata.fromCache){FB.live=true; clearTimeout(timer);}
+      onSnap(snap,f);
+    },e=>{console.warn('동기화 끊김',e); FB.live=false; badge('off');});
+  }catch(e){clearTimeout(timer); console.warn('클라우드 연결 실패 — 이 기기에만 저장',e); badge('off');}
+}
+window.addEventListener('offline',()=>badge('off'));
+window.addEventListener('online',()=>{if(FB.ref) badge('wait');});
+// 창을 닫거나 다른 앱으로 갈 때 디바운스 중인 메모를 바로 올린다
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden') [...memoTimers.keys()].forEach(flushMemo);});
+
+document.addEventListener('change',e=>{
+  if(e.target.matches('.own input')) setOwned(e.target.closest('.item').dataset.key,e.target.checked);
+});
+document.addEventListener('input',e=>{
+  if(isMemo(e.target)) setMemo(e.target.closest('.item').dataset.key,e.target.value);
+  if(e.target.id==='q'){st.q=e.target.value.trim(); render();}
+});
+document.addEventListener('focusout',e=>{if(isMemo(e.target)&&renderLater) setTimeout(()=>{if(renderLater) render();});});
+document.addEventListener('click',e=>{
+  const b=e.target.closest('.seg button');
+  if(b){const seg=b.parentElement; seg.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); st[seg.id==='fKind'?'kind':'own']=b.dataset.v; render();}
+  if(e.target.matches('.top img')){const z=document.getElementById('zoom'); z.querySelector('img').src=e.target.src; z.style.display='flex';}
+  else if(e.target.closest('#zoom')) document.getElementById('zoom').style.display='none';
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape') document.getElementById('zoom').style.display='none';});
+document.getElementById('sort').onchange=e=>{st.sort=e.target.value;render();};
+document.getElementById('exp').onclick=async()=>{const t=JSON.stringify({owned,memo}); try{await navigator.clipboard.writeText(t); alert('보유목록을 복사했습니다. 메모장 등에 붙여넣어 보관하세요.');}catch(_){prompt('아래 내용을 복사해 보관하세요',t);}};
+document.getElementById('imp').onclick=()=>{const t=prompt('백업해 둔 보유목록을 붙여넣으세요'); if(!t) return;
+  const obj=x=>x&&typeof x==='object'&&!Array.isArray(x);
+  let j; try{j=JSON.parse(t); if(!obj(j)||!obj(j.owned)||(j.memo!=null&&!obj(j.memo))) throw 0;}catch(_){alert('형식이 올바르지 않습니다.'); return;}
+  const o=clean(j.owned,false,BY_KEY), m=clean(j.memo,true,BY_KEY);
+  if(!confirm(`보유 ${Object.keys(o).length}장 · 메모 ${Object.keys(m).length}개로 바꿀까요?\n지금 목록(보유 ${Object.keys(owned).length}장)은 이 기기와 모든 기기에서 대체됩니다.`)) return;
+  owned=o; memo=m;
+  memoTimers.forEach(clearTimeout); memoTimers.clear();
+  saveLocal(); render();
+  pushAll();
+  alert(FB.f?'복원했습니다. 다른 기기에도 반영됩니다.':'복원했습니다. (지금은 오프라인이라 이 기기에만 반영됐습니다)');};
+render();
+startSync();
+</script>
+</body>
+</html>

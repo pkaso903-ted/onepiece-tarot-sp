@@ -1,0 +1,4 @@
+tests/out/
+*-debug.log
+.DS_Store
+__pycache__/

@@ -1,0 +1,5 @@
+    // 원피스 타로 SP 체크리스트 (onepiece-tarot-sp) — 기존 profiles·shanghai2027·banquet10 규칙 옆에 추가
+    match /opTarot/{docId} {
+      allow read, create, update: if request.auth != null && docId.size() >= 16;
+      allow delete: if false;
+    }
