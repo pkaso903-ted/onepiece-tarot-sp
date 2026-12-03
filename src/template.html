@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>원피스 카드 타로 SP 컬렉션 체크리스트</title>
+<title>원피스 카드 SP · 주년 카드 컬렉션 체크리스트</title>
 <style>
   :root{--bg:#f6f7fb;--card:#fff;--ink:#1d2433;--sub:#6b7385;--line:#e5e8ef;--tarot:#7b3fe4;--wa:#d9480f;--own:#12b886;--snk:#111;--kr:#222;--dg:#ff6f0f;--cf:#03c75a}
   *{box-sizing:border-box}
@@ -82,8 +82,8 @@
 </head>
 <body>
 <header>
-  <h1>원피스 카드 「타로 시리즈」 SP 컬렉션 체크리스트</h1>
-  <div class="meta">시세 기준일 __DATE__ · 일본판(일판) 기준 · 환율 ¥1 = __RATE__원 · 보유 체크·메모는 모든 기기에 자동 동기화 <span class="sync" id="sync">연결 중…</span></div>
+  <h1>원피스 카드 SP · 주년 카드 컬렉션 체크리스트</h1>
+  <div class="meta">타로·화 무늬 SP, 전 시즌 SP, 2주년·3주년 카드 <span id="nAll">165</span>장 · 시세 기준일 __DATE__ · 일본판(일판) 기준 · 환율 ¥1 = __RATE__원 · 보유 체크·메모는 모든 기기에 자동 동기화 <span class="sync" id="sync">연결 중…</span></div>
   <div class="stats">
     <div class="stat">보유 전체 <b id="ownCnt">0</b> / <span id="totCnt">0</span>장 <span class="flt" id="fCnt"></span><div class="bar"><i id="ownBar" style="width:0"></i></div></div>
     <div class="stat">보유분 가치(스니덩 A급 최저가) <b id="ownVal">0</b>원 <span class="flt" id="fOwnVal"></span></div>
@@ -391,6 +391,7 @@ document.getElementById('imp').onclick=()=>{const t=prompt('백업해 둔 보유
   saveLocal(); render();
   pushAll();
   alert(FB.f?'복원했습니다. 다른 기기에도 반영됩니다.':'복원했습니다. (지금은 오프라인이라 이 기기에만 반영됐습니다)');};
+document.getElementById('nAll').textContent=DATA.length; // 데이터 장수가 바뀌어도 맞게
 document.querySelectorAll('[data-n]').forEach(e=>e.textContent=DATA.filter(d=>kindOf(d)===e.dataset.n).length);
 window.addEventListener('resize',stats);
 render();
