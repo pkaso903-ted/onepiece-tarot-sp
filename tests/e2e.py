@@ -11,6 +11,8 @@ PROJ = 'daily-english-jmh'
 FS = f'http://127.0.0.1:8181/v1/projects/{PROJ}/databases/(default)/documents'
 OUT = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / 'tests' / 'out'
 OUT.mkdir(parents=True, exist_ok=True)
+CARDS = json.loads((ROOT / 'src' / 'cards.json').read_text(encoding='utf-8'))
+N = len(CARDS['cards'])
 results = []
 
 
@@ -76,12 +78,12 @@ try:
             pg.wait_for_function("document.getElementById('sync').textContent.includes('동기화됨')", timeout=15000)
             return pg
 
-        # 1. 45장 + 이미지 45개 로드
+        # 1. 전체 카드 + 이미지 로드
         A = open_page()
         n = A.locator('.item').count()
         loaded = A.evaluate("""Promise.all([...document.querySelectorAll('.top img')].map(i=>new Promise(r=>{const x=new Image();x.onload=()=>r(x.naturalWidth>0);x.onerror=()=>r(false);x.src=i.src})))""")
-        check('카드 45장 렌더', n == 45, f'{n}장')
-        check('이미지 45개 로드', len(loaded) == 45 and all(loaded), f'{sum(loaded)}/{len(loaded)}')
+        check(f'카드 {N}장 렌더', n == N, f'{n}장')
+        check(f'이미지 {N}개 로드', len(loaded) == N and all(loaded), f'{sum(loaded)}/{len(loaded)}')
 
         B = open_page()
         key = 'ST18-005|OP-11'
@@ -124,7 +126,7 @@ try:
         time.sleep(1.5)
         cnt = B.locator('#ownCnt').text_content()
         check('이상한 키 주입 후 페이지 오류 없음', s == 200 and not errors, f'status {s}, errors {errors}')
-        check('알 수 없는 키·문자열 값 무시(보유 0)', cnt == '0' and B.locator('.item').count() == 45, f'ownCnt={cnt}')
+        check('알 수 없는 키·문자열 값 무시(보유 0)', cnt == '0' and B.locator('.item').count() == N, f'ownCnt={cnt}')
         check('숫자 메모 무시', B.locator(f'{sel} .memo').input_value() == '')
 
         # 6. 백업 복원 → 클라우드 교체
@@ -167,8 +169,79 @@ try:
         doc2 = 'e2e' + secrets.token_hex(10)
         url, url0 = url.replace(doc, doc2), url
         C = open_page(local={'op-tarot-sp-owned-v1': '{"OP01-016|OP-05":123,"__proto__":{"a":1},"constructor":5}', 'op-tarot-sp-memo-v1': json.dumps({'OP01-016|OP-05': '로컬'})})
+        check('기존 45장 key로 저장된 체크가 그대로 보임', C.locator('.item[data-key="OP01-016|OP-05"] .own input').is_checked() and C.locator('.item[data-key="OP01-016|OP-05"] .memo').input_value() == '로컬')
         check('빈 클라우드에 로컬 값 업로드', wait(lambda: (cloud(doc2) or {}).get('memo') == {'OP01-016__OP-05': '로컬'}))
         url = url0
+
+        # 7b. SPEC2: 섹션·금은 키·필터 통계·접기·속도
+        secs = A.evaluate("[...document.querySelectorAll('section.sec')].map(s=>s.id)")
+        check('큰 섹션 5개 순서', secs == ['sec-tarot', 'sec-wa', 'sec-sp', 'sec-ann2', 'sec-ann3'], str(secs))
+        spg = A.evaluate("[...document.querySelectorAll('#sec-sp .set-h')].map(e=>e.firstChild.textContent.split(' ')[0])")
+        check('SP 전 시즌 팩 순서 OP-03→OP-18→EB-04→EB-05→PRB-02', spg[0] == 'OP-03' and spg[-3:] == ['EB-04', 'EB-05', 'PRB-02'] and spg == sorted(spg[:-3], key=lambda s: int(s[3:])) + spg[-3:], str(spg))
+        a3 = A.evaluate("[...document.querySelectorAll('#sec-ann3 .set-h')].map(e=>e.firstChild.textContent.trim()+'|'+e.nextElementSibling.children.length)")
+        check('3주년 소제목 2개(10+8)', a3 == ['3rd ANNIVERSARY SET|10', '부스터 3주년 스페셜 (금·은 배경)|8'], str(a3))
+        check('SP 카드에 디자인 배지', A.locator('#sec-sp .item .dz').count() == 93)
+        gs = [c['key'] for c in CARDS['cards'] if c['key'].count('|') == 2]
+        golds = [k for k in gs if k.endswith('|gold')]
+        for k in golds:
+            A.locator(f'.item[data-key="{k}"] .own input').check()
+        ok = wait(lambda: all(B.locator(f'.item[data-key="{k}"] .own input').is_checked() == k.endswith('|gold') for k in gs))
+        cf = cloud(doc)['owned']
+        check('금·은 키가 서로 섞이지 않음(B 화면)', ok and len(gs) == 8)
+        check('금·은 안전키(__gold/__silver) 분리', all(k.replace('|', '__') in cf for k in golds) and not any(k.replace('|', '__') in cf for k in gs if k.endswith('|silver')))
+        # 보유 필터 + 메모 입력 중 원격 변경 (검증 에이전트가 찾은 버그 회귀 테스트)
+        B.click('#fOwn button[data-v="own"]')
+        T, G, X = 'EB03-003|EB-03', golds[0], 'OP09-096|PRB-02'
+        it = lambda pg, k: pg.locator(f'.item[data-key="{k}"]')
+        it(B, T).locator('.memo').click(); B.keyboard.press('End'); B.keyboard.type('abc')
+        A.locator(f'.item[data-key="{G}"] .own input').uncheck()
+        A.locator(f'.item[data-key="{X}"] .own input').check()
+        check('입력 중 원격 해제가 보이는 카드에 즉시 반영', wait(lambda: not it(B, G).locator('.own input').is_checked()))
+        A.locator(f'.item[data-key="{T}"] .own input').uncheck()
+        time.sleep(1.5); B.keyboard.type('def')
+        check('입력 중인 카드는 숨겨지지 않고 입력 유지', it(B, T).locator('.memo').input_value().endswith('abcdef') and B.evaluate("document.activeElement.classList.contains('memo')"))
+        B.locator('#q').click()
+        check('포커스가 빠지면 해제 카드·빈 소제목 정리, 새 보유 카드 표시', wait(lambda: it(B, T).count() == 0 and it(B, G).count() == 0 and it(B, X).count() == 1
+              and B.evaluate("[...document.querySelectorAll('.set-h')].every(h=>h.nextElementSibling.querySelector('.item:not([hidden])'))")))
+        B.click('#fOwn button[data-v="all"]')
+        A.locator(f'.item[data-key="{G}"] .own input').check()
+        A.locator(f'.item[data-key="{X}"] .own input').uncheck()
+        wait(lambda: it(B, G).locator('.own input').is_checked() and not it(B, X).locator('.own input').is_checked())
+        # 필터 통계
+        B.click('#fKind button[data-v="ann3"]')
+        exp_own = [c for c in CARDS['cards'] if c['kind'] == 'ann3' and c['key'] in golds]
+        def won(c):  # template.html의 rawPrice()·won()과 같은 계산
+            r = [x for x in ((c.get('snk') or {}).get('A'), (c.get('snk') or {}).get('B')) if x]
+            return int(min(r) * CARDS['rate'] / 100 + 0.5) * 100 if r else 0
+        exp_val = sum(won(c) for c in exp_own)
+        fc, fv = B.locator('#fCnt').text_content(), B.locator('#fOwnVal').text_content()
+        check('필터 통계(3주년) 보유 n/m', fc == f'· 이 필터 {len(exp_own)}/18', fc)
+        check('필터 통계(3주년) 보유분 가치', fv == f'· 이 필터 {exp_val:,}원', f'{fv} vs {exp_val:,}')
+        check('필터 중 카드 수 18', B.locator('.item').count() == 18)
+        B.fill('#q', '수배서')
+        check('디자인 검색', B.locator('.item').count() == 0 and '0/0' in B.locator('#fCnt').text_content())
+        B.click('#fKind button[data-v="all"]')
+        n_wanted = sum('수배서' in c['design'] for c in CARDS['cards'])
+        check('디자인 검색(전체)', B.locator('.item').count() == n_wanted and n_wanted > 0, f'{B.locator(".item").count()}/{n_wanted}')
+        B.fill('#q', '')
+        check('필터 해제 시 필터 통계 숨김', B.locator('#fCnt').text_content() == '')
+        # 체크 반응 속도 (클릭 → 다음 프레임)
+        ms = A.evaluate('''async()=>{const r=[];for(let i=0;i<6;i++){const cb=document.querySelector('.item[data-key="OP03-112|OP-08"] .own input');
+          const t=performance.now();cb.click();await new Promise(requestAnimationFrame);r.push(performance.now()-t);}return r}''')
+        check('체크 반응 < 100ms', max(ms) < 100, f'최대 {max(ms):.1f}ms, 평균 {sum(ms)/len(ms):.1f}ms')
+        # 접기
+        A.click('[data-fold="sp"]')
+        check('SP 섹션 접기', A.locator('#sec-sp .item').count() == 0 and A.locator('.item').count() == N - 93)
+        for s in ('tarot', 'wa', 'ann2', 'ann3'):
+            A.click(f'[data-fold="{s}"]')
+        check('전부 접어도 머리말·목차·오류 없음', A.locator('.item').count() == 0 and A.locator('.sec-h').count() == 5 and A.locator('.toc a').count() == 5 and not errors)
+        A.reload(); A.wait_for_function("document.getElementById('sync').textContent.includes('동기화됨')", timeout=15000)
+        check('접기 상태 유지(새로고침)', A.locator('.item').count() == 0)
+        for s in ('tarot', 'wa', 'sp', 'ann2', 'ann3'):
+            A.click(f'[data-fold="{s}"]')
+        check('다시 펼치기', A.locator('.item').count() == N)
+        for k in golds:
+            A.locator(f'.item[data-key="{k}"] .own input').uncheck()
 
         # 8. 규칙
         tok = anon_token()
